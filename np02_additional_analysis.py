@@ -21,7 +21,6 @@ wib_paths = [p for p in paths if "WIBEth" in p]
 print("Trigger record:", record_id)
 
 # Decode and map all channels
-
 waveforms = {}
 
 for path in wib_paths:
@@ -62,8 +61,7 @@ adc_range = np.array([
 
 print("Channels analysed:", len(channels))
 
-# Investigation 1: Dead and low-RMS channel candidates
-
+# Dead and low-RMS channel candidates
 constant = adc_range == 0
 near_zero = (rms < 1) & ~constant
 
@@ -89,7 +87,6 @@ for plane in (0, 1, 2):
     print("High-RMS channels:", np.sum(mask & high_rms))
 
 # List constant and near-zero RMS channels
-
 print("\nCONSTANT AND NEAR-ZERO RMS CHANNELS")
 
 for i in np.where(constant | near_zero)[0]:
@@ -101,8 +98,7 @@ for i in np.where(constant | near_zero)[0]:
         f"ADC range={adc_range[i]:.0f}"
     )
 
-# Investigation 2: RMS scatter plot coloured by plane
-
+# RMS scatter plot coloured by plane
 fig, ax = plt.subplots(figsize=(14, 6))
 
 for plane in (0, 1, 2):
@@ -130,8 +126,7 @@ fig.tight_layout()
 fig.savefig("additional_rms_by_plane.png", dpi=300)
 plt.close(fig)
 
-# Investigation 3: RMS distributions for each plane
-
+# RMS distributions for each plane
 fig, axes = plt.subplots(
     1, 3, figsize=(16, 5), sharey=True
 )
@@ -171,7 +166,6 @@ fig.savefig("additional_rms_histograms.png", dpi=300)
 plt.close(fig)
 
 # Save channel quality measurements
-
 np.savetxt(
     "additional_channel_quality.csv",
     np.column_stack([
@@ -190,8 +184,8 @@ print("\nSaved additional_rms_by_plane.png")
 print("Saved additional_rms_histograms.png")
 print("Saved additional_channel_quality.csv")
 print("Additional analysis completed.")
-# Investigation 4: Persistent dead-channel candidates across all records
 
+# Persistent dead-channel candidates across all records
 n_records = len(records)
 
 rms_history = np.zeros((len(channels), n_records))
@@ -241,7 +235,6 @@ for j, rid in enumerate(records):
     print(f"Trigger {rid[0]} analysed")
 
 # Count failures across records
-
 low_counts = np.sum(
     rms_history < low_limits[:, None], axis=1
 )
@@ -289,7 +282,6 @@ for plane in (0, 1, 2):
           np.sum(mask & persistent_low))
 
 # Identify the ten quietest channels
-
 print("\nTEN QUIETEST CHANNELS")
 
 for i in np.argsort(median_rms)[:10]:
@@ -303,7 +295,6 @@ for i in np.argsort(median_rms)[:10]:
     )
 
 # Plot persistence of low-RMS failures
-
 fig, ax = plt.subplots(figsize=(14, 6))
 
 for plane in (0, 1, 2):
@@ -341,7 +332,6 @@ fig.savefig(
 plt.close(fig)
 
 # Save persistent channel measurements
-
 np.savetxt(
     "additional_channel_persistence.csv",
     np.column_stack([
@@ -375,7 +365,6 @@ quietest = channels[np.argsort(median_rms)[:10]]
 sample_us = 0.512
 
 # Load the official channel mapping table
-
 mapbase = next(
     p for p in os.environ["CMAKE_PREFIX_PATH"].split(":")
     if "/detchannelmaps-" in p
@@ -410,7 +399,6 @@ for ch in quietest:
     )
 
 # Compare quiet channels with nearby offline channels
-
 for ch in quietest:
 
     ch = int(ch)
@@ -468,7 +456,6 @@ for ch in quietest:
     print("Saved", name)
 
 # Investigate persistent low RMS by hardware group
-
 from collections import defaultdict
 
 femb_groups = defaultdict(list)
@@ -537,8 +524,8 @@ for fraction, count, total, key in sorted(
     )
 
 print("\nQuiet-channel investigation completed.")
-# Investigation 6: Baseline noise and high-RMS channels
 
+# Baseline noise and high-RMS channels
 mad_noise = np.array([
     1.4826 * np.median(
         np.abs(waveforms[ch] - np.median(waveforms[ch]))
@@ -559,7 +546,6 @@ for plane in (0, 1, 2):
     print(f"Median MAD noise: {np.median(mad_noise[mask]):.2f} ADC")
 
 # Compare conventional RMS and robust noise
-
 fig, axes = plt.subplots(
     1, 3, figsize=(17, 5),
     sharex=True, sharey=True
@@ -605,7 +591,6 @@ fig.savefig("additional_rms_mad_comparison.png", dpi=300)
 plt.close(fig)
 
 # Robust noise versus offline channel
-
 fig, ax = plt.subplots(figsize=(15, 6))
 
 for plane in (0, 1, 2):
@@ -631,8 +616,7 @@ fig.tight_layout()
 fig.savefig("additional_robust_noise.png", dpi=300)
 plt.close(fig)
 
-# Investigation 7: Waveforms and frequency spectra
-
+# Waveforms and frequency spectra
 print("\nHIGH-RMS CHANNEL INVESTIGATION")
 
 for i in np.where(high_rms)[0]:
@@ -644,7 +628,6 @@ for i in np.where(high_rms)[0]:
     time = np.arange(len(wf)) * sample_us
 
     # Windowed frequency spectrum
-
     window = np.hanning(len(signal))
 
     fft = np.fft.rfft(
@@ -715,7 +698,6 @@ for i in np.where(high_rms)[0]:
     print("Saved", name)
 
 # Save noise measurements
-
 np.savetxt(
     "additional_noise_measurements.csv",
     np.column_stack([
@@ -734,10 +716,7 @@ print("Saved additional_robust_noise.png")
 print("Saved additional_noise_measurements.csv")
 print("High-RMS and frequency investigation completed.")
 
-
-
-# Investigation 8: Signal occupancy and persistent low-RMS channels
-
+# Signal occupancy and persistent low-RMS channels
 print("\nSIGNAL OCCUPANCY INVESTIGATION")
 
 occupancy = np.zeros((len(channels), n_records), dtype=bool)
@@ -772,10 +751,6 @@ for j, rid in enumerate(records):
         noise = 1.4826 * np.median(
             np.abs(signal), axis=0
         )
-
-        # Require at least 5 times MAD noise and 20 ADC.
-        # Accept positive or negative excursions.
-        # Require at least three consecutive samples.
 
         threshold = np.maximum(5 * noise, 20)
 
@@ -825,7 +800,6 @@ for j, rid in enumerate(records):
 
 
 # Occupancy summaries
-
 active_records = np.sum(occupancy, axis=1)
 occupancy_fraction = active_records / n_records
 
@@ -864,7 +838,6 @@ print("Median occupancy of other channels (%):",
 
 
 # CRP and plane occupancy summary
-
 crps = np.array([
     cmap.get_element_name_from_offline_channel(int(ch))
     for ch in channels
@@ -901,8 +874,7 @@ for crp in ("CRP4", "CRP5"):
         )
 
 
-# Investigation 9: Nearby offline-channel response
-
+# Nearby offline-channel response
 neighbour_results = []
 
 for i in np.where(persistent_low)[0]:
@@ -961,9 +933,7 @@ np.savetxt(
     comments=""
 )
 
-
-# Investigation 10: Hardware clustering
-
+# Hardware clustering
 import csv
 
 with open("additional_hardware_occupancy.csv", "w") as out:
@@ -1020,8 +990,7 @@ with open("additional_hardware_occupancy.csv", "w") as out:
             )
 
 
-# Investigation 11: ADC saturation
-
+# ADC saturation
 total_sat_low = np.sum(sat_low, axis=1)
 total_sat_high = np.sum(sat_high, axis=1)
 
@@ -1078,7 +1047,6 @@ print("Channels exhibiting saturation:",
 
 
 # Save all-channel occupancy measurements
-
 with open("additional_signal_occupancy.csv", "w") as out:
 
     writer = csv.writer(out)
@@ -1111,10 +1079,7 @@ print("Saved additional_saturated_channels.csv")
 
 print("Extended channel investigation completed.")
 
-
-
-# Investigation 12: Coherent noise removal and signal preservation
-
+# Coherent noise removal and signal preservation
 print("\nCOHERENT NOISE AND SIGNAL PRESERVATION")
 
 before_rms = np.full((len(channels), n_records), np.nan)
@@ -1170,10 +1135,6 @@ for j, rid in enumerate(records):
 
     assert set(current) == set(channels)
 
-    # Process channels within each FEMB and plane.
-    # Exclude persistently noisy and quiet channels
-    # from the common-mode estimator.
-
     for key, indices in femb_groups.items():
 
         indices = np.asarray(indices, dtype=int)
@@ -1218,8 +1179,7 @@ for j, rid in enumerate(records):
                 np.abs(reference) > limits
             )
 
-            # Expand masks by eight samples on either side.
-
+            # Expand masks by eight samples on either side
             expanded_mask = signal_mask.copy()
 
             for shift in range(1, 9):
@@ -1247,8 +1207,7 @@ for j, rid in enumerate(records):
                     masked[valid], axis=1
                 )
 
-            # Leave insufficiently constrained samples unchanged.
-
+            # Leave insufficiently constrained samples unchanged
             corrected = data - common[:, None]
 
             corrected -= np.median(
@@ -1261,8 +1220,7 @@ for j, rid in enumerate(records):
 
             corrected_rms = np.std(corrected, axis=0)
 
-            # Compare ordinary, non-saturated channels.
-
+            # Compare ordinary, non-saturated channels
             before_rms[idx[good], j] = original_rms[good]
             after_rms[idx[good], j] = corrected_rms[good]
 
@@ -1279,10 +1237,6 @@ for j, rid in enumerate(records):
                 np.median(original_noise[good]),
                 np.median(corrected_noise[good])
             ])
-
-            # Collection-plane candidate pulse comparison.
-            # Use identical pulse locations and integration
-            # windows before and after correction.
 
             if plane != 2:
                 continue
@@ -1327,9 +1281,6 @@ for j, rid in enumerate(records):
                 if left == 0 or right == len(original) - 1:
                     continue
 
-                # Require a valid common-mode estimate
-                # throughout the selected pulse window.
-
                 if not np.all(valid[left:right + 1]):
                     continue
 
@@ -1353,9 +1304,7 @@ for j, rid in enumerate(records):
                 area_ratio[i, j] = area1 / area0
 
 
-    # Investigation 13: Frequency stability
-    # Seven persistent high-RMS channels
-
+    # Frequency stability
     for i in np.where(persistent_high)[0]:
 
         ch = int(channels[i])
@@ -1397,11 +1346,7 @@ for j, rid in enumerate(records):
         ])
 
 
-    # Investigation 14: Local time-coincident response
-    # Persistent low-RMS collection-plane channels.
-    # This is a preliminary response proxy, not a
-    # reconstructed track-efficiency measurement.
-
+    # Local time-coincident response
     for i in np.where(
         persistent_low & (planes == 2)
     )[0]:
@@ -1420,8 +1365,7 @@ for j, rid in enumerate(records):
         if crps[il] != crps[i] or crps[ir] != crps[i]:
             continue
 
-        # Avoid crossing the known 292-channel block boundaries.
-
+        # Avoid crossing the known 292-channel block boundaries
         if hardware[ch][8] // 292 != hardware[ch - 1][8] // 292:
             continue
 
@@ -1489,8 +1433,7 @@ for j, rid in enumerate(records):
 
             rp = right_peaks[nearest]
 
-            # Neighbouring pulses must be within 20 ticks.
-
+            # Neighbouring pulses must be within 20 ticks
             if abs(rp - lp) > 20:
                 continue
 
@@ -1522,16 +1465,13 @@ for j, rid in enumerate(records):
 
     del current
 
-
 # Summarise coherent noise reduction
-
 def valid_median(x):
 
     x = np.asarray(x)
     x = x[np.isfinite(x)]
 
     return np.median(x) if len(x) else np.nan
-
 
 print("\nCOHERENT NOISE REMOVAL SUMMARY")
 
@@ -1595,9 +1535,7 @@ with open("additional_coherent_noise_summary.csv", "w") as out:
                 f"{values[7]:>16.3f}"
             )
 
-
 # SNR and pulse preservation
-
 print("\nSNR AND PULSE PRESERVATION")
 
 with open("additional_snr_summary.csv", "w") as out:
@@ -1652,9 +1590,7 @@ with open("additional_snr_summary.csv", "w") as out:
         print("Median pulse area retention (%):",
               round(values[6], 3))
 
-
 # Frequency stability summary
-
 print("\nFREQUENCY STABILITY OF PERSISTENT HIGH-RMS CHANNELS")
 
 with open("additional_frequency_stability.csv", "w") as out:
@@ -1693,9 +1629,7 @@ for i in np.where(persistent_high)[0]:
         f"{stable_count}/{len(frequencies)}"
     )
 
-
 # Local response summary
-
 print("\nLOCAL COLLECTION-PLANE RESPONSE")
 
 with open("additional_local_response_summary.csv", "w") as out:
@@ -1735,9 +1669,7 @@ with open("additional_local_response_summary.csv", "w") as out:
             f"{fraction:.2f}%"
         )
 
-
 # Save detailed numerical results
-
 with open("additional_common_mode_groups.csv", "w") as out:
 
     writer = csv.writer(out)
@@ -1801,15 +1733,9 @@ print("Saved additional_common_mode_groups.csv")
 print("Saved additional_local_response_events.csv")
 print("Saved additional_noise_removal_channel_records.csv")
 
-
-
-# Investigation 15: Extended analysis visualisation
-
+# Extended analysis visualisation
 def plot_extended_results():
-
-    import numpy as np
     import pandas as pd
-    import matplotlib.pyplot as plt
     import re
 
     plt.rcParams.update({
@@ -1820,8 +1746,7 @@ def plot_extended_results():
         "legend.fontsize": 10
     })
 
-    # Graph 1: Signal occupancy distribution
-
+    # Signal occupancy distribution
     df = pd.read_csv("additional_signal_occupancy.csv")
 
     quiet = df[df["Persistent_Low_RMS"] == 1]
@@ -1894,9 +1819,7 @@ def plot_extended_results():
 
     print("Saved additional_signal_occupancy.png")
 
-
-    # Graph 2: Hardware clustering
-
+    # Hardware clustering
     hardware_df = pd.read_csv(
         "additional_hardware_occupancy.csv"
     )
@@ -1995,9 +1918,7 @@ def plot_extended_results():
 
     print("Saved additional_hardware_clustering.png")
 
-
-    # Graph 3: Noise reduction and SNR improvement
-
+    # Noise reduction and SNR improvement
     noise = pd.read_csv(
         "additional_coherent_noise_summary.csv"
     )
@@ -2047,7 +1968,6 @@ def plot_extended_results():
     axes[0, 0].grid(axis="y", alpha=0.2)
 
     # Paired robust noise reduction
-
     reduction = noise[
         "Median_Paired_MAD_Reduction_Percent"
     ]
@@ -2075,7 +1995,6 @@ def plot_extended_results():
     axes[0, 1].grid(axis="y", alpha=0.2)
 
     # Candidate SNR comparison
-
     x2 = np.arange(len(snr))
 
     axes[1, 0].bar(
@@ -2116,7 +2035,6 @@ def plot_extended_results():
     axes[1, 0].grid(axis="y", alpha=0.2)
 
     # Pulse preservation distributions
-
     pairs = pd.read_csv(
         "additional_noise_removal_channel_records.csv"
     )
@@ -2176,8 +2094,7 @@ def plot_extended_results():
     print("Saved additional_noise_snr_comparison.png")
 
 
-    # Graph 4: Frequency stability across records
-
+    # Frequency stability across records
     freq = pd.read_csv(
         "additional_frequency_stability.csv"
     )
@@ -2236,7 +2153,6 @@ def plot_extended_results():
     axes[0].grid(alpha=0.2)
 
     # Frequency recurrence around 15 kHz
-
     channel_ids = []
     recurrence = []
 
