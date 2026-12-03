@@ -64,9 +64,7 @@ def validate_adc(fragment, reference):
 
     return decoded.size, mismatches
 
-
 # Read first record
-
 wib_paths = get_paths(records[0])
 
 print("Number of trigger records:", len(records))
@@ -85,7 +83,6 @@ for ch in range(5):
 
 
 # Plot first waveform
-
 wf = adc[:, 0].astype(float)
 time_us = np.arange(len(wf)) * sample_us
 
@@ -101,9 +98,7 @@ plt.close()
 
 print("Saved waveform_run045097.png")
 
-
 # Map channels and find the three planes
-
 first_record = []
 found = {}
 readout_ids = set()
@@ -136,9 +131,7 @@ print("Unique readout identifiers:", len(readout_ids))
 print("CRPs found:", sorted(crps))
 print("Number of CRPs:", len(crps))
 
-
 # Plot waveforms from three planes
-
 fig, axes = plt.subplots(3, 1, figsize=(12, 9))
 
 for plane in (0, 1, 2):
@@ -162,9 +155,7 @@ plt.close()
 
 print("Saved three_plane_waveforms.png")
 
-
 # Calculate pedestal and RMS
-
 waveforms = {}
 
 for channels, samples in first_record:
@@ -201,9 +192,7 @@ print("Saved rms_run045097.png")
 print("Channels analysed:", len(rms_values))
 print("Median RMS:", np.median(rms_values))
 
-
 # Check high-RMS channels
-
 order = np.argsort(rms_values)
 
 print("Five highest-RMS channels:")
@@ -248,7 +237,6 @@ if target in waveforms:
 
 
 # Check low-RMS channels
-
 high_rms_channels = offline_channels[rms_values > 100]
 # Plane-dependent DQM RMS thresholds
 planes = np.array([
@@ -344,7 +332,6 @@ for ch, value in sorted(python_results["pedestal"].items()):
 
 
 # Collection plane event displays
-
 plane2_channels = np.array([
     ch for ch in offline_channels
     if cmap.get_plane_from_offline_channel(int(ch)) == 2
@@ -410,9 +397,6 @@ for crp in ("CRP4", "CRP5"):
 
         print("Saved", name + ".png")
 
-
-# First-record collection-plane event display: PPT format
-
 fig, axes = plt.subplots(
     1, 2, figsize=(16, 7), constrained_layout=True
 )
@@ -462,10 +446,7 @@ fig.savefig(name, dpi=300)
 plt.close(fig)
 print("Saved", name)
 
-
-
 # Quantitative track continuity investigation
-
 from itertools import product
 from scipy.signal import find_peaks
 from scipy.optimize import linear_sum_assignment
@@ -516,7 +497,7 @@ def boundary_segments(block, edge, width=24):
     if len(t) < 12:
         return []
 
-    # Find candidate linear segments in strip-time space.
+    # Find candidate linear segments in strip-time space
     rng = np.random.default_rng(45097)
     segments = []
 
@@ -615,7 +596,7 @@ def boundary_segments(block, edge, width=24):
                 "fit_rms": float(fit_rms)
             })
 
-        # Remove fitted hits before finding another segment.
+        # Remove fitted hits before finding another segment
         remaining = np.abs(
             t - (intercept + slope * x)
         ) > 15
@@ -640,9 +621,6 @@ def match_boundary_segments(left, right, shift=0):
         for j, b in enumerate(right):
 
             dt = abs(a["time"] - b["time"] - shift)
-
-            # Slopes are measured away from the boundary.
-            # A continuous line should have opposite signs.
 
             ds = abs(a["slope"] + b["slope"])
 
@@ -674,14 +652,14 @@ def match_boundary_segments(left, right, shift=0):
 
 def evaluate_track_continuity(blocks, trigger, crp):
 
-    # Extract each block edge once.
+    # Extract each block edge once
     edges = {
         (b, e): boundary_segments(blocks[b], e)
         for b in range(4)
         for e in (0, 1)
     }
 
-    # Three pairings, sixteen orientation combinations.
+    # Three pairings, sixteen orientation combinations
     for pairing in pairings:
 
         pairing_name = (
@@ -709,7 +687,7 @@ def evaluate_track_continuity(blocks, trigger, crp):
                     match_boundary_segments(left, right)
                 )
 
-                # Time-shifted control estimates accidental matches.
+                # Time-shifted control estimates accidental matches
                 control_counts.append([
                     len(match_boundary_segments(left, right, shift))
                     for shift in (-1000, -500, 500, 1000)
@@ -748,7 +726,6 @@ def evaluate_track_continuity(blocks, trigger, crp):
 
 
 # Calculate RMS across all 19 records
-
 record_numbers = []
 median_rms_values = []
 channel_history = {}
@@ -970,7 +947,6 @@ print("Saved rms_stability_19_records.png")
 
 
 # Compare the same channels across records
-
 complete_channels = sorted([
     ch for ch, history in channel_history.items()
     if all(n in history for n in record_numbers)
@@ -1002,9 +978,7 @@ if complete_channels:
 
     print("The 20% threshold is illustrative, not a DQM limit.")
 
-
     # Individual-channel RMS heatmap
-
     plt.figure(figsize=(12, 6))
     plt.imshow(
         matrix,
@@ -1034,7 +1008,6 @@ if complete_channels:
 
 
     # Plot selected channels
-
     selected = [
         ch for ch in [293, 955, 1482, 2657, 5471]
         if ch in complete_channels
@@ -1074,7 +1047,6 @@ if complete_channels:
 
 
     # Save channel stability values
-
     with open("individual_channel_rms_summary_19_records.txt", "w") as out:
         out.write("Run 045097 - Individual-channel RMS\n")
         out.write(f"Records analysed: {record_numbers}\n")
@@ -1102,9 +1074,6 @@ if complete_channels:
 
 else:
     print("No common channels found across the records.")
-
-
-
 
 # Combined DQM comparison across all 19 records
 assert len(record_numbers) == 19
@@ -1180,10 +1149,7 @@ for check in ("high", "low", "pedestal"):
     print(f"Channel lists match: {same_channels}")
     print(f"Numerical values match: {same_values}")
 
-
-
 # Summarise quantitative track continuity results
-
 assert len(track_results) == 19 * 2 * 48
 
 with open("track_continuity_all_records.csv", "w") as out:
@@ -1262,9 +1228,7 @@ with open("track_continuity_summary.csv", "w") as out:
 
     writer.writerows(track_summary)
 
-
 # Compare all configurations and the existing arrangement.
-
 fig, axes = plt.subplots(
     2, 2, figsize=(15, 10),
     constrained_layout=True
